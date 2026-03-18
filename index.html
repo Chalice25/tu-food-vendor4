@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TU SMART PINTO - Vendor Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #f8fafc; }
+        .step { display: none; }
+        .step.active { display: block; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .order-card { border-left: 8px solid #ef4444; }
+        .order-card.ready { border-left: 8px solid #10b981; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+        
+        <header class="bg-white border-b sticky top-0 z-50 p-4 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center text-white font-bold italic">V</div>
+                <div>
+                    <h1 id="headerShopName" class="font-black text-gray-800 text-lg uppercase leading-none italic">Vendor Portal</h1>
+                    <p class="text-[9px] text-red-600 font-bold uppercase tracking-widest mt-1">Management System</p>
+                </div>
+            </div>
+            <div id="vendorStatus" class="text-right hidden">
+                <span class="text-[10px] font-bold text-gray-400 uppercase leading-none">Status</span>
+                <p class="text-xs font-black text-green-600 italic">OPENING</p>
+            </div>
+        </header>
+
+        <main class="p-6 flex-grow">
+
+            <div id="step1" class="step active">
+                <div class="text-center mt-12 mb-10">
+                    <div class="text-5xl mb-4">👨‍🍳</div>
+                    <h2 class="text-3xl font-black text-gray-800 uppercase tracking-tighter italic">Merchant Sign-in</h2>
+                    <p class="text-gray-400 mt-2 italic">เข้าสู่ระบบจัดการออเดอร์ปิ่นโต</p>
+                </div>
+                <div class="space-y-4 bg-white p-8 rounded-[2.5rem] shadow-xl border border-gray-100">
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 ml-2 uppercase">Username</label>
+                        <input type="text" id="vUser" placeholder="ชื่อผู้ใช้งาน" class="w-full bg-gray-50 border-2 border-transparent focus:border-red-500 focus:bg-white p-4 rounded-2xl outline-none transition-all mt-1 font-bold">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-400 ml-2 uppercase">Password</label>
+                        <input type="password" id="vPass" placeholder="••••••••" class="w-full bg-gray-50 border-2 border-transparent focus:border-red-500 focus:bg-white p-4 rounded-2xl outline-none transition-all mt-1 font-bold text-center tracking-[0.3em]">
+                    </div>
+                    <button onclick="vendorLogin()" class="w-full bg-red-600 text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-red-100 transition-all active:scale-95 uppercase">เข้าสู่ระบบ</button>
+                </div>
+            </div>
+
+            <div id="step2" class="step">
+                <div class="flex justify-between items-end mb-6">
+                    <h2 class="text-2xl font-black text-gray-800 italic uppercase leading-none">Orders</h2>
+                    <p class="text-[10px] font-bold text-gray-400">TODAY'S SUMMARY: <span class="text-red-600">32</span></p>
+                </div>
+
+                <div id="orderContainer" class="space-y-4">
+                    <div class="order-card bg-white p-6 rounded-[2.5rem] shadow-md border-gray-100 relative overflow-hidden">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Queue Number</span>
+                                <h3 class="text-4xl font-black text-gray-900 leading-none mt-1">A-42</h3>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-1 rounded-lg uppercase italic">New Order</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-2xl mb-4">
+                            <p class="font-black text-lg text-gray-700">ข้าวมันไก่ผสม (พิเศษ)</p>
+                            <p class="text-xs text-gray-400 mt-1 uppercase font-bold">Student ID: 651061xxxx</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-black text-gray-400 ml-2 uppercase">Assign Pinto ID (สแกนปิ่นโต)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="pintoInput42" placeholder="TU-xxx" class="flex-grow bg-gray-50 border-2 border-gray-100 p-4 rounded-2xl outline-none focus:border-blue-500 font-black uppercase text-center">
+                                <button onclick="bindPinto('A-42')" class="bg-gray-900 text-white px-6 rounded-2xl font-black uppercase italic text-sm shadow-lg">Bind</button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // ข้อมูลจำลองร้านค้า
+        const shopInfo = {
+            user: "chai_chicken",
+            pass: "1234",
+            name: "ข้าวมันไก่เฮียชัย"
+        };
+
+        function vendorLogin() {
+            const user = document.getElementById('vUser').value;
+            const pass = document.getElementById('vPass').value;
+
+            if(user === shopInfo.user && pass === shopInfo.pass) {
+                document.getElementById('headerShopName').innerText = shopInfo.name;
+                document.getElementById('vendorStatus').classList.remove('hidden');
+                goToStep(2);
+            } else {
+                alert("Username หรือ Password ไม่ถูกต้อง");
+            }
+        }
+
+        function goToStep(num) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + num).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function bindPinto(queueNum) {
+            const pintoId = document.getElementById('pintoInput' + queueNum.split('-')[1]).value;
+            if(!pintoId) return alert("กรุณาระบุรหัสปิ่นโตก่อนกดยืนยัน");
+            
+            // เปลี่ยน UI ของการ์ดให้รู้ว่าเสร็จแล้ว
+            const card = document.querySelector('.order-card');
+            card.classList.add('ready');
+            card.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-4xl font-black text-gray-900 leading-none">${queueNum}</h3>
+                    <span class="text-[10px] font-bold text-green-500 bg-green-50 px-2 py-1 rounded-lg uppercase italic">Ready to Pickup</span>
+                </div>
+                <div class="bg-green-50 p-4 rounded-2xl mb-4 border border-green-100">
+                    <p class="text-xs font-bold text-green-700 uppercase">Pinto Bound: ${pintoId}</p>
+                    <p class="text-[10px] text-green-600 mt-1">แจ้งเตือนถูกส่งไปยังแอปนักศึกษาแล้ว</p>
+                </div>
+                <button onclick="completeOrder(this)" class="w-full bg-gray-100 text-gray-400 py-3 rounded-xl font-bold uppercase text-xs">Clear Order</button>
+            `;
+        }
+
+        function completeOrder(btn) {
+            btn.closest('.order-card').remove();
+            if(document.getElementById('orderContainer').children.length === 0) {
+                document.getElementById('orderContainer').innerHTML = `
+                    <div class="text-center py-20">
+                        <p class="text-gray-400 italic">ยังไม่มีออเดอร์ใหม่เข้ามา...</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
